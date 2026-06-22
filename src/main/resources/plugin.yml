@@ -1,4 +1,5 @@
 name: ${pluginDescription.name}
+#name: AuthMeow
 authors: [${pluginDescription.authors}]
 website: ${project.url}
 description: ${project.description}

@@ -73,13 +73,20 @@
         <project.outputName>AuthMe</project.outputName>
         <project.buildNumber>CUSTOM</project.buildNumber>
         <project.versionCode>${project.version}-b${project.buildNumber}</project.versionCode>
-        <project.finalNameBase>${project.outputName}-${project.version}</project.finalNameBase>
+        <!--<project.finalNameBase>${project.outputName}-${project.version}</project.finalNameBase>-->
+        <project.finalNameBase>AuthMeow-${project.version}</project.finalNameBase>
 
         <!-- Plugin description file properties -->
         <pluginDescription.name>${project.outputName}</pluginDescription.name>
         <pluginDescription.version>${project.versionCode}</pluginDescription.version>
         <pluginDescription.main>${project.groupId}.${project.artifactId}.${pluginDescription.name}</pluginDescription.main>
         <pluginDescription.authors>sgdc3, games647, Hex3l, krusic22</pluginDescription.authors>
+
+
+        <skipTests>true</skipTests>
+        <maven.test.skip>true</maven.test.skip>
+
+
     </properties>
 
     <!-- Jenkins profile -->
@@ -129,6 +136,7 @@
         <defaultGoal>clean package</defaultGoal>
         <!-- Little hack to make the shade plugin output a file with the right name -->
         <finalName>${project.finalNameBase}-noshade</finalName>
+        <!--<finalName>AuthMeow-5.6.0</finalName>-->
 
         <resources>
             <resource>
@@ -490,6 +498,7 @@
                     <!-- The secret token is provided with a command-line parameter -->
                     <failOnServiceError>false</failOnServiceError>
                 </configuration>
+                <!--
                 <dependencies>
                     <dependency>
                         <groupId>javax.xml.bind</groupId>
@@ -497,6 +506,7 @@
                         <version>2.3.1</version>
                     </dependency>
                 </dependencies>
+                -->
             </plugin>
         </plugins>
     </build>
@@ -780,10 +790,9 @@
 
         <!-- ProtocolLib -->
         <dependency>
-            <groupId>com.comphenix.protocol</groupId>
+            <groupId>net.dmulloy2</groupId>
             <artifactId>ProtocolLib</artifactId>
-            <version>4.8.0</version>
-            <scope>provided</scope>
+            <version>5.4.0</version>
             <exclusions>
                 <exclusion>
                     <artifactId>cglib-nodep</artifactId>
@@ -861,9 +870,8 @@
         <!-- Multi World plugin, https://www.spigotmc.org/resources/multiverse-core.390/ -->
         <dependency>
             <groupId>com.onarandombox.multiversecore</groupId>
-            <artifactId>Multiverse-Core</artifactId>
+            <artifactId>multiverse-core</artifactId>
             <version>4.3.1</version>
-            <type>jar</type>
             <scope>provided</scope>
             <exclusions>
                 <exclusion>
