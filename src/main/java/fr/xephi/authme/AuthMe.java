@@ -40,7 +40,7 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.JavaPluginLoader;
 import org.bukkit.scheduler.BukkitScheduler;
-import fr.xephi.authme.meow.AuthLobbyGen;
+import fr.xephi.authme.meow.*;
 
 import java.io.File;
 import java.util.function.Consumer;
@@ -177,6 +177,8 @@ public class AuthMe extends JavaPlugin {
         // Purge on start if enabled
         PurgeService purgeService = injector.getSingleton(PurgeService.class);
         purgeService.runAutoPurge();
+
+        getServer().getPluginManager().registerEvents(new VehicleLogoutFix(), this);
 
         authLobbyGen = new AuthLobbyGen(this);
         getServer().getPluginManager().registerEvents(authLobbyGen, this);
