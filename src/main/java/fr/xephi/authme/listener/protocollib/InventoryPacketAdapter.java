@@ -116,8 +116,8 @@ class InventoryPacketAdapter extends PacketAdapter {
 
         try {
             protocolManager.sendServerPacket(player, inventoryPacket, false);
-        } catch (InvocationTargetException invocationExc) {
-            logger.logException("Error during sending blank inventory", invocationExc);
+        } catch (Exception e) {
+            logger.logException("Error during sending blank inventory", e);
         }
     }
 }
