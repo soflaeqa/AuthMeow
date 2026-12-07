@@ -18,9 +18,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import java.lang.reflect.Method;
 
 public class AuthLobbyEndCleaner implements Listener {
 
@@ -100,6 +102,40 @@ public class AuthLobbyEndCleaner implements Listener {
                 }
             }
         }
+    }
+
+    private void finishDragonBattle() {
+        try {
+            Object worldServer = voidworld.getClass().getMethod("getHandle").invoke(voidworld);
+            Object dragonBattle = worldServer.getClass().getMethod("getDragonBattle").invoke(worldServer);
+            // o() in 1.16.5 mappings is createNewDragon(), not findOrCreateDragon()
+            Method createNewDragon = dragonBattle.getClass().getDeclaredMethod("o");
+            createNewDragon.setAccessible(true);
+
+            Object nmsDragon = createNewDragon.invoke(dragonBattle);
+
+            dragonBattle.getClass()
+                .getMethod("a", nmsDragon.getClass())
+                .invoke(dragonBattle, nmsDragon);
+
+            Object bukkitDragon = nmsDragon.getClass().getMethod("getBukkitEntity").invoke(nmsDragon);
+
+            if (bukkitDragon instanceof EnderDragon) {
+                ((EnderDragon) bukkitDragon).remove();
+            }
+
+            plugin.getLogger().info("End dragon battle finished in auth lobby.");
+        } catch (ReflectiveOperationException exception) {
+            plugin.getLogger().warning("Could not finish End dragon battle: " + exception.getMessage());
+        }
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        if (!event.getPlayer().getWorld().equals(voidworld)) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, this::finishDragonBattle, 2L);
     }
 
     private void registerBossBarFix() {
