@@ -11,6 +11,8 @@ import fr.xephi.authme.settings.Settings;
 import fr.xephi.authme.settings.properties.ProtectionSettings;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.Server;
+import org.bukkit.command.ConsoleCommandSender;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -27,7 +29,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -49,6 +50,10 @@ public class AntiBotServiceTest {
     private PermissionsManager permissionsManager;
     @Mock
     private BukkitService bukkitService;
+    @Mock
+    private Server server;
+    @Mock
+    private ConsoleCommandSender consoleSender;
 
     @BeforeInjecting
     public void initSettings() {
@@ -58,6 +63,7 @@ public class AntiBotServiceTest {
         given(settings.getProperty(ProtectionSettings.ENABLE_ANTIBOT)).willReturn(true);
         given(settings.getProperty(ProtectionSettings.ANTIBOT_DELAY)).willReturn(8);
         setBukkitServiceToScheduleSyncDelayedTaskWithDelay(bukkitService);
+        given(server.getConsoleSender()).willReturn(consoleSender);
     }
 
     @Test
@@ -73,7 +79,7 @@ public class AntiBotServiceTest {
         given(settings.getProperty(ProtectionSettings.ENABLE_ANTIBOT)).willReturn(false);
 
         // when
-        AntiBotService antiBotService = new AntiBotService(settings, messages, permissionsManager, bukkitService);
+        AntiBotService antiBotService = new AntiBotService(settings, messages, permissionsManager, bukkitService, server);
 
         // then
         assertThat(antiBotService.getAntiBotStatus(), equalTo(AntiBotService.AntiBotStatus.DISABLED));
@@ -96,13 +102,14 @@ public class AntiBotServiceTest {
         verify(bukkitService).runTaskLater(runnableCaptor.capture(), anyLong());
         runnableCaptor.getValue().run();
         assertThat(antiBotService.getAntiBotStatus(), equalTo(AntiBotService.AntiBotStatus.LISTENING));
+        verify(messages).send(consoleSender, MessageKey.ANTIBOT_AUTO_DISABLED_MESSAGE, "10");
     }
 
     @Test
     public void shouldNotActivateAntibotForDisabledSetting() {
         // given - disabled antibot
         given(settings.getProperty(ProtectionSettings.ENABLE_ANTIBOT)).willReturn(false);
-        AntiBotService antiBotService = new AntiBotService(settings, messages, permissionsManager, bukkitService);
+        AntiBotService antiBotService = new AntiBotService(settings, messages, permissionsManager, bukkitService, server);
 
         // when
         antiBotService.overrideAntiBotStatus(true);
@@ -140,7 +147,7 @@ public class AntiBotServiceTest {
         // given
         int sensitivity = 10;
         given(settings.getProperty(ProtectionSettings.ANTIBOT_SENSIBILITY)).willReturn(sensitivity);
-        AntiBotService antiBotService = new AntiBotService(settings, messages, permissionsManager, bukkitService);
+        AntiBotService antiBotService = new AntiBotService(settings, messages, permissionsManager, bukkitService, server);
 
         for (int i = 0; i < sensitivity; ++i) {
             antiBotService.shouldKick();
@@ -169,7 +176,8 @@ public class AntiBotServiceTest {
         // then
         verify(permissionsManager).hasPermission(players.get(0), AdminPermission.ANTIBOT_MESSAGES);
         verify(permissionsManager).hasPermission(players.get(1), AdminPermission.ANTIBOT_MESSAGES);
-        verify(messages, only()).send(players.get(1), MessageKey.ANTIBOT_AUTO_ENABLED_MESSAGE);
+        verify(messages).send(consoleSender, MessageKey.ANTIBOT_AUTO_ENABLED_MESSAGE);
+        verify(messages).send(players.get(1), MessageKey.ANTIBOT_AUTO_ENABLED_MESSAGE);
     }
 
     @Test

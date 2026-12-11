@@ -8,6 +8,7 @@ import fr.xephi.authme.permission.PermissionsManager;
 import fr.xephi.authme.settings.Settings;
 import fr.xephi.authme.settings.properties.ProtectionSettings;
 import fr.xephi.authme.util.AtomicIntervalCounter;
+import org.bukkit.Server;
 import org.bukkit.scheduler.BukkitTask;
 
 import javax.inject.Inject;
@@ -34,14 +35,16 @@ public class AntiBotService implements SettingsDependent {
     private boolean startup;
     private BukkitTask disableTask;
     private AtomicIntervalCounter flaggedCounter;
+    private final Server server;
 
     @Inject
     AntiBotService(Settings settings, Messages messages, PermissionsManager permissionsManager,
-                   BukkitService bukkitService) {
+                   BukkitService bukkitService, Server server) {
         // Instances
         this.messages = messages;
         this.permissionsManager = permissionsManager;
         this.bukkitService = bukkitService;
+        this.server = server;
         // Initial status
         disableTask = null;
         antiBotStatus = AntiBotStatus.DISABLED;
@@ -94,6 +97,8 @@ public class AntiBotService implements SettingsDependent {
         disableTask = bukkitService.runTaskLater(this::stopProtection, duration * TICKS_PER_MINUTE);
         antiBotStatus = AntiBotStatus.ACTIVE;
         bukkitService.scheduleSyncTaskFromOptionallyAsyncTask(() -> {
+            // Inform console
+            messages.send(server.getConsoleSender(), MessageKey.ANTIBOT_AUTO_ENABLED_MESSAGE);
             // Inform admins
             bukkitService.getOnlinePlayers().stream()
                 .filter(player -> permissionsManager.hasPermission(player, AdminPermission.ANTIBOT_MESSAGES))
@@ -118,8 +123,10 @@ public class AntiBotService implements SettingsDependent {
         disableTask.cancel();
         disableTask = null;
 
-        // Inform admins
         String durationString = Integer.toString(duration);
+        // Inform console
+        messages.send(server.getConsoleSender(), MessageKey.ANTIBOT_AUTO_DISABLED_MESSAGE, durationString);
+        // Inform admins
         bukkitService.getOnlinePlayers().stream()
             .filter(player -> permissionsManager.hasPermission(player, AdminPermission.ANTIBOT_MESSAGES))
             .forEach(player -> messages.send(player, MessageKey.ANTIBOT_AUTO_DISABLED_MESSAGE, durationString));
