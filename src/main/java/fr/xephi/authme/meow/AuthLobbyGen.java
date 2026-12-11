@@ -17,6 +17,7 @@ public class AuthLobbyGen {
 
     private World voidWorld;
     private AuthLobbyEndCleaner endCleaner;
+    private AuthLobbyAnchor lobbyAnchor;
 
     public AuthLobbyGen(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -31,12 +32,20 @@ public class AuthLobbyGen {
 
         endCleaner = new AuthLobbyEndCleaner(plugin, voidWorld);
         endCleaner.enable();
+
+        lobbyAnchor = new AuthLobbyAnchor(plugin, voidWorld);
+        lobbyAnchor.enable();
     }
 
     public void shutdown() {
         if (endCleaner != null) {
             endCleaner.shutdown();
             endCleaner = null;
+        }
+
+        if (lobbyAnchor != null) {
+            lobbyAnchor.shutdown();
+            lobbyAnchor = null;
         }
     }
 
