@@ -71,6 +71,7 @@ public class AuthMe extends JavaPlugin {
     private BackupService backupService;
     private ConsoleLogger logger;
     private AuthLobbyGen authLobbyGen;
+    private SafeLoggingLocation safeLoggingLocation;
 
     /**
      * Constructor.
@@ -182,6 +183,9 @@ public class AuthMe extends JavaPlugin {
 
         authLobbyGen = new AuthLobbyGen(this);
         authLobbyGen.enable();
+
+        safeLoggingLocation = new SafeLoggingLocation(this, authLobbyGen.getVoidWorld());
+        safeLoggingLocation.enable();
     }
 
     /**
@@ -308,6 +312,9 @@ public class AuthMe extends JavaPlugin {
     @Override
     public void onDisable() {
         // onDisable is also called when we prematurely abort, so any field may be null
+        if (safeLoggingLocation != null) {
+            safeLoggingLocation.shutdown();
+        }
         OnShutdownPlayerSaver onShutdownPlayerSaver = injector == null
             ? null
             : injector.createIfHasDependencies(OnShutdownPlayerSaver.class);

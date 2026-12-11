@@ -6,7 +6,7 @@
 
     <groupId>fr.xephi</groupId>
     <artifactId>authme</artifactId>
-    <version>5.6.0-r3</version>
+    <version>5.6.0-r4</version>
 
     <name>AuthMeReloaded</name>
     <description>The first authentication plugin for the Bukkit API!</description>
@@ -71,7 +71,7 @@
 
         <!-- Versioning properties -->
         <project.outputName>AuthMe</project.outputName>
-        <project.buildNumber>r3</project.buildNumber>
+        <project.buildNumber>r4</project.buildNumber>
         <project.versionCode>${project.version}-b${project.buildNumber}</project.versionCode>
         <!--<project.finalNameBase>${project.outputName}-${project.version}</project.finalNameBase>-->
         <project.finalNameBase>AuthMeow-${project.version}</project.finalNameBase>
